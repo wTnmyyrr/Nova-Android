@@ -34,7 +34,7 @@ jobs:
 
       - name: Fix Java and Kotlin versions
         run: |
-          cat > fix.gradle <<'EOF'
+          cat > "$PROJECT_ROOT/fix.gradle" <<'EOF'
           allprojects {
             tasks.withType(JavaCompile).configureEach {
               sourceCompatibility = '17'
@@ -47,8 +47,7 @@ jobs:
           EOF
 
       - name: Build APK
-        run: gradle -I fix.gradle -p "$PROJECT_ROOT" assembleDebug
-
+        run: gradle -I "$PROJECT_ROOT/fix.gradle" -p "$PROJECT_ROOT" assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
