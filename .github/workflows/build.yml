@@ -32,8 +32,22 @@ jobs:
           ROOT=$(find project -name settings.gradle -printf '%h\n' | head -n 1)
           echo "PROJECT_ROOT=$ROOT" >> $GITHUB_ENV
 
+      - name: Fix Java and Kotlin versions
+        run: |
+          cat > fix.gradle <<'EOF'
+          allprojects {
+            tasks.withType(JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+            }
+            tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions.jvmTarget = '17'
+            }
+          }
+          EOF
+
       - name: Build APK
-        run: gradle -p "$PROJECT_ROOT" assembleDebug
+        run: gradle -I fix.gradle -p "$PROJECT_ROOT" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
